@@ -1,28 +1,50 @@
 import * as THREE from '../vendor/three.module.min.js';
-import { radialTexture } from './util.js';
+import { canvasTexture, mulberry32, radialTexture } from './util.js';
 
-function createSystem(scene, count, size, blending, opacity, gravity) {
+function smokeTexture() {
+  return canvasTexture(96, 96, (ctx, w) => {
+    const random = mulberry32(127);
+    for (let i = 0; i < 42; i++) {
+      const angle = random() * Math.PI * 2, distance = Math.sqrt(random()) * w * .245;
+      const x = w * .5 + Math.cos(angle) * distance, y = w * .5 + Math.sin(angle) * distance;
+      const radius = w * (.13 + random() * .10);
+      const puff = ctx.createRadialGradient(x,y,0,x,y,radius);
+      puff.addColorStop(0,'rgba(255,255,255,.34)');
+      puff.addColorStop(.55,'rgba(247,247,247,.15)');
+      puff.addColorStop(1,'rgba(235,235,235,0)');
+      ctx.fillStyle = puff;
+      ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+    }
+  });
+}
+
+function createSystem(scene, count, size, blending, opacity, gravity, smoke = false) {
   const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 4);
   const vel = new Float32Array(count * 3);
   const life = new Float32Array(count);
   const maxLife = new Float32Array(count);
-  const spin = new Float32Array(count);
   for (let i = 0; i < count; i++) positions[i * 3 + 1] = -9999;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 4).setUsage(THREE.DynamicDrawUsage));
   const mat = new THREE.PointsMaterial({
-    size, sizeAttenuation: true, map: radialTexture(64),
+    size, sizeAttenuation: true, map: smoke ? smokeTexture() : radialTexture(64),
     vertexColors: true, transparent: true, opacity,
     depthWrite: false, blending, alphaTest: 0.01,
   });
+  if (smoke) {
+    mat.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader.replace('gl_PointSize = size;',
+        'gl_PointSize = size * mix(1.9, .45, color.a);');
+    };
+  }
   mat.fog = true;
   const points = new THREE.Points(geo, mat);
   points.frustumCulled = false;
   scene.add(points);
   return {
-    points, geo, positions, colors, vel, life, maxLife, spin,
+    points, geo, positions, colors, vel, life, maxLife,
     count, cursor: 0, gravity,
     spawn(x, y, z, vx, vy, vz, color, lifeSpan) {
       const i = this.cursor;
@@ -35,9 +57,10 @@ function createSystem(scene, count, size, blending, opacity, gravity) {
       this.vel[i * 3 + 2] = vz;
       this.life[i] = lifeSpan;
       this.maxLife[i] = lifeSpan;
-      this.colors[i * 3] = color.r;
-      this.colors[i * 3 + 1] = color.g;
-      this.colors[i * 3 + 2] = color.b;
+      this.colors[i * 4] = color.r;
+      this.colors[i * 4 + 1] = color.g;
+      this.colors[i * 4 + 2] = color.b;
+      this.colors[i * 4 + 3] = 1;
       return i;
     },
     update(dt) {
@@ -51,7 +74,7 @@ function createSystem(scene, count, size, blending, opacity, gravity) {
         life[i] -= dt;
         if (life[i] <= 0) {
           pos[i * 3 + 1] = -9999;
-          col[i * 3] = 0; col[i * 3 + 1] = 0; col[i * 3 + 2] = 0;
+          col[i * 4 + 3] = 0;
           continue;
         }
         pos[i * 3] += vel[i * 3] * dt;
@@ -60,13 +83,7 @@ function createSystem(scene, count, size, blending, opacity, gravity) {
         vel[i * 3 + 1] -= this.gravity * dt;
         vel[i * 3] *= 1 - dt * 0.8;
         vel[i * 3 + 2] *= 1 - dt * 0.8;
-        const k = life[i] / maxLife[i];
-        col[i * 3] *= 0.999;
-        // fade in color space; additive particles fade naturally
-        const fade = this.gravity > 0 ? Math.max(0, k) : Math.min(1, k * 1.4);
-        col[i * 3] = Math.max(0, col[i * 3] - dt * (1 - fade) * 2);
-        col[i * 3 + 1] = Math.max(0, col[i * 3 + 1] - dt * (1 - fade) * 2);
-        col[i * 3 + 2] = Math.max(0, col[i * 3 + 2] - dt * (1 - fade) * 2);
+        col[i * 4 + 3] = life[i] / maxLife[i];
       }
       this.geo.attributes.position.needsUpdate = true;
       this.geo.attributes.color.needsUpdate = true;
@@ -76,9 +93,20 @@ function createSystem(scene, count, size, blending, opacity, gravity) {
 
 export class ParticleManager {
   constructor(scene) {
-    this.dust = createSystem(scene, 320, 2.2, THREE.NormalBlending, 0.42, -1.5);
+    this.dust = createSystem(scene, 320, 2.2, THREE.NormalBlending, 0.52, -1.5, true);
     this.spark = createSystem(scene, 340, 0.55, THREE.AdditiveBlending, 1, 16);
     this.glow = createSystem(scene, 220, 1.3, THREE.AdditiveBlending, 0.9, 2);
+    const wave = new THREE.RingGeometry(.84, 1, 48);
+    this.waves = Array.from({length: 3}, () => {
+      const mesh = new THREE.Mesh(wave, new THREE.MeshBasicMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      }));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.visible = false;
+      scene.add(mesh);
+      return mesh;
+    });
+    this.nextWave = 0;
   }
 
   burstDust(pos, amount = 4, color = new THREE.Color('#c9b38a'), spread = 2.2) {
@@ -112,6 +140,15 @@ export class ParticleManager {
   }
 
   pickupBurst(pos, color = new THREE.Color('#68f6ff')) {
+    const wave = this.waves[this.nextWave];
+    this.nextWave = (this.nextWave + 1) % this.waves.length;
+    wave.position.copy(pos);
+    wave.position.y -= .45;
+    wave.material.color.copy(color);
+    wave.material.opacity = .78;
+    wave.userData.age = 0;
+    wave.scale.setScalar(.4);
+    wave.visible = true;
     for (let i = 0; i < 22; i++) {
       const a = Math.random() * Math.PI * 2;
       const b = Math.random() * Math.PI - Math.PI / 2;
@@ -145,6 +182,14 @@ export class ParticleManager {
     this.dust.update(dt);
     this.spark.update(dt);
     this.glow.update(dt);
+    for (const wave of this.waves) {
+      if (!wave.visible) continue;
+      wave.userData.age += dt;
+      const t = Math.min(1, wave.userData.age / .42);
+      wave.scale.setScalar(.4 + 3.5 * (1 - (1 - t) ** 2));
+      wave.material.opacity = .78 * (1 - t) ** 2;
+      wave.visible = t < 1;
+    }
   }
 }
 

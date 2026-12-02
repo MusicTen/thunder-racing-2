@@ -1,5 +1,5 @@
 /* 雷霆赛车 2 同人复刻 — 离线缓存 Service Worker */
-const VERSION = 'thunder-rush-v15';
+const VERSION = 'thunder-rush-v17';
 const CORE = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const CORE = [
   './art/race-asphalt.webp',
   './art/canyon.jpg',
   './art/alpine.jpg',
+  ...['endurance','endurance-far','rally','rally-far'].map(id => './models/' + id + '.glb'),
   './models/thunder-gt.glb',
   './models/spectral-rs.glb',
   './manifest.webmanifest',

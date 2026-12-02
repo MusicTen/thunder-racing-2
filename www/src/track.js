@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import {
   clamp, mulberry32, disposeObject, makeCheckerTexture,
-  makeAdTexture, makeGlowTexture, canvasTexture, createSky,
+  makeGlowTexture, canvasTexture, createSky,
   makeTerrainDetailTexture, makeAsphaltBumpTexture,
 } from './util.js';
 import { buildShortcut } from './shortcut.js';
@@ -84,7 +84,6 @@ export class Track {
     this.signals = buildStartSignals(this);
     this.setStartLights(3);
     buildCircuitProps(this);
-    this._buildAds();
     this._buildPickups();
     this.scenery = buildScenery(this, quality);
     this.group.traverse((o) => {
@@ -555,46 +554,8 @@ export class Track {
     }
   }
 
-  _buildAds() {
-    const adDefs = [
-      ['NITRO', 'FEEL THE SURGE', '#ff6a00', '#fff3d6'],
-      ['APEX', 'RACING TYRES', '#1478ff', '#d9efff'],
-      ['TURBO', 'BOOST YOUR LIFE', '#d81b60', '#ffe1ef'],
-      ['VOLT', 'FULL THROTTLE', '#00b894', '#d9fff4'],
-    ];
-    const mats = adDefs.map(([a, b, c, d]) => new THREE.MeshBasicMaterial({
-      map: makeAdTexture(a, b, c, d), side: THREE.DoubleSide,
-    }));
-    const fractions = [0.07, 0.2, 0.34, 0.48, 0.62, 0.78, 0.9];
-    const postMat = new THREE.MeshLambertMaterial({ color: '#3a414c' });
-    for (let k = 0; k < fractions.length; k++) {
-      const i = Math.floor(fractions[k] * this.N) % this.N;
-      const s = this.samples[i];
-      if (overCoastWater(this,s.dist)) continue;
-      const side = k % 2 === 0 ? -1 : 1;
-      const d = this.halfWidth + 5.2;
-      const baseY = this.terrainHeight(s.pos.y, d);
-      const g = new THREE.Group();
-      const board = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.4), mats[k % mats.length]);
-      board.position.set(s.pos.x + s.right.x * d * side, baseY + 4.2, s.pos.z + s.right.z * d * side);
-      board.rotation.y = Math.atan2(s.tangent.x, s.tangent.z) + (side < 0 ? Math.PI / 2 : -Math.PI / 2);
-      g.add(board);
-      const poleGeo = new THREE.CylinderGeometry(0.12, 0.16, 4.3, 6);
-      for (const off of [-3.2, 3.2]) {
-        const pole = new THREE.Mesh(poleGeo, postMat);
-        pole.position.set(
-          board.position.x + s.right.x * off,
-          baseY + 2.15,
-          board.position.z + s.right.z * off,
-        );
-        g.add(pole);
-      }
-      this.group.add(g);
-    }
-  }
-
   _buildPickups() {
-    const glow = makeGlowTexture('#58f4ff');
+    const glow = makeGlowTexture('#ffffff');
     const count = 14;
     const symbol = new THREE.Shape();
     symbol.moveTo(0.17,1.08); symbol.lineTo(-.68,-.12); symbol.lineTo(-.12,-.12);
@@ -607,10 +568,30 @@ export class Track {
     });
     const tokens = { nitro: [torusGeo, mat] };
     for (const [kind, mark, color] of [['cash','CR','#ffcf57'],['grip','◆','#51f7a2'],['hazard','×','#ff624c']]) {
-      const icon=canvasTexture(96,96,(ctx,w,h)=>{
-        ctx.fillStyle=color;ctx.beginPath();ctx.arc(w/2,h/2,45,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='#20252e';ctx.lineWidth=4;ctx.stroke();
-        ctx.fillStyle='#15202b';ctx.font='bold 43px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(mark,48,49);
+      const icon = canvasTexture(192,192,(ctx,w,h) => {
+        const c = w/2;
+        const metal = ctx.createLinearGradient(0,0,w,h);
+        metal.addColorStop(0,'#fff7d5'); metal.addColorStop(.28,color);
+        metal.addColorStop(.54,'#35434b'); metal.addColorStop(.76,color);
+        metal.addColorStop(1,'#fff3c8');
+        ctx.fillStyle = metal;
+        ctx.fillRect(0,0,w,h);
+        ctx.fillStyle = '#18222c';
+        ctx.beginPath(); ctx.arc(c,c,79,0,Math.PI*2); ctx.fill();
+        for (let i=0;i<40;i++) {
+          const angle=i*Math.PI/20;
+          ctx.strokeStyle=i%5===0?'#fff1d0':'#7c888d';
+          ctx.lineWidth=i%5===0?3:1.4;
+          ctx.beginPath();
+          ctx.arc(c,c,85,angle,angle+.075);
+          ctx.stroke();
+        }
+        ctx.strokeStyle=color; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(c,c,68,0,Math.PI*2); ctx.stroke();
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.font='900 '+(kind==='cash'?62:90)+'px Arial';
+        ctx.fillStyle='#070e14'; ctx.fillText(mark,c,c+4);
+        ctx.fillStyle=color; ctx.fillText(mark,c,c);
       });
       const rim = new THREE.MeshStandardMaterial({color,metalness:.67,roughness:.29});
       const face = new THREE.MeshStandardMaterial({map:icon,metalness:.3,roughness:.34,emissive:color,emissiveIntensity:.13});

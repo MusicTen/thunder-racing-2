@@ -5,6 +5,8 @@ import { canvasTexture, makeBlobShadowTexture, makeGlowTexture } from './util.js
 // Race-ready derivatives and their attribution are documented in the README.
 // Models are loaded lazily; the procedural car model stays as the offline/early fallback.
 const MODEL_FILES = {
+  endurance: './models/endurance.glb',
+  rally: './models/rally.glb',
   concept: './models/thunder-gt.glb',
   spectral: './models/spectral-rs.glb',
   italia: './models/italia-v8.glb',
@@ -12,6 +14,8 @@ const MODEL_FILES = {
 };
 
 const DISTANT_FILES = {
+  endurance: './models/endurance-far.glb',
+  rally: './models/rally-far.glb',
   concept: './models/thunder-gt-far.glb',
   spectral: './models/spectral-rs-far.glb',
   italia: './models/italia-grid-far.glb',
@@ -23,6 +27,7 @@ let blobShadowTex = null;
 let glowTex = null;
 
 const TARGET_LENGTH = 4.25;
+const WHEEL_NODE = /^wheel(front|rear)[lr]$/i;
 
 function prepareTemplate(gltf) {
   const scene = gltf.scene;
@@ -39,7 +44,7 @@ function prepareTemplate(gltf) {
   scene.traverse(node => { if (node.geometry) node.geometry.userData.template = true; });
   const wheels = [];
   scene.traverse((o) => {
-    if (!o.isMesh || !/wheel/i.test(o.name)) return;
+    if (!o.isMesh || !WHEEL_NODE.test(o.name)) return;
     o.geometry.computeBoundingBox();
     const c = o.geometry.boundingBox.getCenter(new THREE.Vector3());
     o.geometry.translate(-c.x, -c.y, -c.z);
@@ -71,11 +76,13 @@ async function loadOne(key, url, loader) {
   }
 }
 
-export function preloadCarModels() {
+export function preloadCarModels(onReady) {
   if (loadPromise) return loadPromise;
   const loader = new GLTFLoader();
   loadPromise = Promise.allSettled(
-    Object.entries(MODEL_FILES).map(([key, url]) => loadOne(key, url, loader)),
+    Object.entries(MODEL_FILES).map(async ([key, url]) => {
+      if (await loadOne(key, url, loader)) onReady?.(key);
+    }),
   ).then(() => {
     for (const [model,url] of Object.entries(DISTANT_FILES)) loadOne(model+'Far',url,loader);
     return templates.size > 0;
@@ -85,6 +92,26 @@ export function preloadCarModels() {
 
 export function modelsReady() {
   return templates.size > 0;
+}
+
+function competitionLivery(def, number) {
+  // Both LODs use the same top projection, in the original vehicle coordinates.
+  return canvasTexture(256, 512, (ctx, w, h) => {
+    ctx.fillStyle = def.color;
+    ctx.fillRect(0, 0, w, h);
+    const stripe = def.model === 'rally' ? 65 : 166;
+    ctx.fillStyle = '#20272c';
+    ctx.fillRect(stripe, 0, 19, h);
+    ctx.fillStyle = '#ede7d7';
+    ctx.fillRect(stripe + 22, 0, 4, h);
+    ctx.fillStyle = '#eee9d9';
+    ctx.fillRect(99, 48, 54, 44);
+    ctx.fillStyle = '#182329';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold italic 36px Arial';
+    ctx.fillText(String(number).padStart(2, '0'), 126, 71);
+  });
 }
 
 export function buildExternalCar(def, number, isPlayer = false) {
@@ -109,6 +136,10 @@ export function buildExternalCar(def, number, isPlayer = false) {
           side: mat.side,
         })
       : mat.clone();
+    if (mat.name === 'paint' && (def.model === 'endurance' || def.model === 'rally')) {
+      m.map = competitionLivery(def, number);
+      m.color.setHex(0xffffff);
+    }
     m.userData.own = true;
     clonedMats.set(mat.uuid, m);
     return m;
@@ -132,7 +163,7 @@ export function buildExternalCar(def, number, isPlayer = false) {
   const wheels = [];
   const frontPivots = [];
   root.traverse((o) => {
-    if (!o.isMesh || !/wheel/i.test(o.name)) return;
+    if (!o.isMesh || !WHEEL_NODE.test(o.name)) return;
     o.rotation.order = 'YXZ';
     const front = /front/i.test(o.name);
     wheels.push({ node: o, front, radius: tpl.wheelRadius });

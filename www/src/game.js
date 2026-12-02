@@ -287,10 +287,12 @@ export class Game {
     this.storage.car = carId;
   }
 
-  refreshCarModels() {
-    if (this.garageCarId) this.setGarageCar(this.garageCarId, true);
+  refreshCarModels(modelKey) {
+    if (this.garageCarId && getCar(this.garageCarId).model === modelKey && !this.garageCarModel.external) {
+      this.setGarageCar(this.garageCarId, true);
+    }
     for (const car of this.cars) {
-      if (car.model.external) continue;
+      if (car.model.external || car.def.model !== modelKey) continue;
       const model = makeCarModel(car.def, car.number, car.isPlayer);
       const parent = car.group.parent;
       parent.remove(car.group);
@@ -566,7 +568,7 @@ export class Game {
           else { car.addNitro(38); message = '氮气 +38'; }
           if (car === this.player) {
             this.audio.pickup();
-            this.particles.pickupBurst(p.group.position, new THREE.Color('#6bf7ff'));
+            this.particles.pickupBurst(p.group.position, p.sprite.material.color);
             this.ui?.toast?.(message, p.kind === 'hazard' ? 'info' : 'nitro');
             this.input.vibrate(12);
           }

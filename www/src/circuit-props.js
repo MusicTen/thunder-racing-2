@@ -1,4 +1,6 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { makeAdTexture } from './util.js';
+import { overCoastWater } from './landmarks.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
 // Marshal and spectator equipment follows the local road heading. Batch the
@@ -138,6 +140,36 @@ export function buildCircuitProps(track) {
     bank.addLevel(far,46,.12);
     track.group.add(bank);
   }
+  // Mount each sign, its folded frame and its two uprights in one road-facing frame.
+  const artwork = [
+    ['NITRO', 'FEEL THE SURGE', '#ba5229', '#fff1d9'],
+    ['APEX', 'RACING TYRES', '#215588', '#edf5fd'],
+    ['TURBO', 'RACE ENGINEERING', '#922e42', '#fff0df'],
+    ['VOLT', 'ELECTRIC DRIVE', '#16735d', '#e6f7df'],
+  ].map(args => new THREE.MeshStandardMaterial({map: makeAdTexture(...args), roughness: .57}));
+  const panel = new THREE.PlaneGeometry();
+  for (const [k, fraction] of [.07,.2,.34,.48,.62,.78,.9].entries()) {
+    const index = Math.floor(track.N * fraction);
+    if (overCoastWater(track, track.samples[index].dist)) continue;
+    const side = k % 2 ? 1 : -1;
+    station(index, side, track.halfWidth + 6);
+    frame.rotateY(-Math.PI / 2 - side * .24);
+    frame.updateMatrix();
+    for (const x of [-3.25,3.25]) {
+      add(cube, concrete, x,.24,-.28, .76,.48,.72);
+      add(cube, steel, x,2.63,-.28, .18,4.85,.18);
+    }
+    add(cube, enamel, 0,4.05,0, 9.2,3.15,.23);
+    add(panel, artwork[k % artwork.length], 0,4.05,.124, 8.98,2.96,1);
+    for (const y of [2.47,5.63]) add(cube, steel, 0,y,.015, 9.22,.09,.30);
+    for (const x of [-3.24,-1.63,0,1.63,3.24]) {
+      add(cube, steel, x,4.03,-.18, .07,3.11,.07);
+    }
+    for (const x of [-2.43,-.81,.81,2.43]) {
+      add(cube, steel, x,4.03,-.19, .065,3.46,.065, x<0?.48:-.48);
+    }
+  }
+  panel.dispose();
   for (const [mat, geometries] of batches) {
     const mesh = new THREE.Mesh(mergeGeometries(geometries),mat);
     mesh.castShadow = mesh.receiveShadow = true;

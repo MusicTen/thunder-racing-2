@@ -69,9 +69,10 @@ npm test
 
 ## 素材与参考
 
+- 烈风 R 与荒野 V8 分别基于 drcollect 的 **Endurance** 和 **Rally-Raid**。游戏版本合并材质、减面、重绑轮组与刹车灯，添加比赛号码与条纹涂装，并制作远景网格和选车预览。模型及派生预览沿用 CC BY 4.0。[Collect Cars 原作](https://github.com/drcollect/collect-cars) · [许可](https://creativecommons.org/licenses/by/4.0/)
 - 极光 X、熔岩 GT 使用 **Car Concept**。原始概念车由 Unity Fan 发布为 CC0。Eric Chadwick（Darmstadt Graphics Group GmbH）于 2024 年制作了 Khronos 的 CC BY 4.0 版本。本项目减面、合并网格、重新绑定材质与车轮，移除原标识贴图，增加了尾部套件。派生模型和对应车库预览沿用 CC BY 4.0。[上游模型](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) · [许可](https://creativecommons.org/licenses/by/4.0/)
-- 赤焰 RS、暗影 S、烈风 R 使用 JaronKBragg7337 的 **Spectral GT RS**。本项目将网格转为游戏坐标，减面、合并同材质部件并重新绑定可转动车轮。[作者仓库与 CC0 许可](https://github.com/JaronKBragg7337/spectral-gt-rs)
-- 雷霆 GT、荒野 V8、冰刃使用 vicent091036 的 **Ferrari 458 Italia**，经坐标转换、网格精简、车轮拆分和材质重制。派生模型与车库预览沿用 CC BY 4.0。[作者原作](https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6) · [Three.js 展示](https://threejs.org/examples/webgl_materials_car.html) · [许可](https://creativecommons.org/licenses/by/4.0/)
+- 赤焰 RS、暗影 S 使用 JaronKBragg7337 的 **Spectral GT RS**。本项目将网格转为游戏坐标，减面、合并同材质部件并重新绑定可转动车轮。[作者仓库与 CC0 许可](https://github.com/JaronKBragg7337/spectral-gt-rs)
+- 雷霆 GT、冰刃使用 vicent091036 的 **Ferrari 458 Italia**，经坐标转换、网格精简、车轮拆分和材质重制。派生模型与车库预览沿用 CC BY 4.0。[作者原作](https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6) · [Three.js 展示](https://threejs.org/examples/webgl_materials_car.html) · [许可](https://creativecommons.org/licenses/by/4.0/)
 - 路面使用 Sergej Majboroda 拍摄、Jenelle van Heerden 处理的 **Asphalt 04**，重新调色并叠加赛道标线和轮迹。[Poly Haven 素材与 CC0 许可](https://polyhaven.com/a/asphalt_04)
 - 封面与三组远景为本项目生成的美术，选车图由游戏中的实际模型渲染。Three.js 及其加载器使用 MIT 许可。[Three.js 许可](https://github.com/mrdoob/three.js/blob/dev/LICENSE)
 - 本项目是非官方学习复刻。赛道布局、数值、声音和美术为独立实现。原作玩法参考 Polarbit 对六种单人模式、十条赛道、八座生涯杯赛与多人联机的介绍。[Polarbit 原作公告](https://www.mynewsdesk.com/se/polarbit/pressreleases/raging-thunder-2-the-boost-is-loose-on-iphone-and-android-379931)

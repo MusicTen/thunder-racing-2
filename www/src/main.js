@@ -80,11 +80,9 @@ async function boot() {
     ui.toast('已安装到桌面', 'info');
   });
 
-  // Load the optional Kenney car models in the background. The procedural
-  // models are used until they are ready (and forever if loading fails).
-  preloadCarModels().then((ok) => {
+  // Swap each visible fallback as its matching car finishes downloading.
+  preloadCarModels(key => game.refreshCarModels(key)).then((ok) => {
     if (!ok) return;
-    game.refreshCarModels();
     window.dispatchEvent(new CustomEvent('thunder-models-ready'));
   });
 

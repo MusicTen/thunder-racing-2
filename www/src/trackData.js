@@ -199,8 +199,8 @@ export const CARS = [
     stats: { speed: 86, accel: 19, grip: 8.8, nitro: 1.0 },
   },
   {
-    id: 'v8', name: '荒野 V8', en: 'WILDLAND V8', color: '#ff8a1a', accent: '#ffe08a', model: 'italia',
-    desc: '高下压力与宽胎，抓地力最强，适合技术型赛道。',
+    id: 'v8', name: '荒野 V8', en: 'WILDLAND V8', color: '#ff8a1a', accent: '#ffe08a', model: 'rally',
+    desc: '高离地间隙、宽胎和车顶灯组，抓地力最强，适合技术型赛道。',
     stats: { speed: 76, accel: 23, grip: 10.2, nitro: 0.95 },
   },
   {
@@ -209,8 +209,8 @@ export const CARS = [
     stats: { speed: 80, accel: 21, grip: 9.0, nitro: 1.05 },
   },
   {
-    id: 'r', name: '烈风 R', en: 'GALE R', color: '#2ee66b', accent: '#c6ffd9', model: 'spectral',
-    desc: '轻量化车身，转向敏捷，连续弯道优势明显。',
+    id: 'r', name: '烈风 R', en: 'GALE R', color: '#2ee66b', accent: '#c6ffd9', model: 'endurance',
+    desc: '封闭座舱与纵向背鳍的耐力原型车，转向敏捷，擅长连续弯道。',
     stats: { speed: 77, accel: 24, grip: 9.1, nitro: 1.0 },
   },
   {
