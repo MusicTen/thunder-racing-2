@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="雷霆赛车2 同人复刻：3D 街机竞速，支持触屏、重力感应、氮气加速与 AI 对手。" />
+  <title>雷霆赛车 2 · 同人复刻</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="rotate-hint" id="rotateHint">↻ 横屏体验更佳</div>
+
+  <div class="rotate-gate" id="rotateGate">
+    <div class="rotate-gate-card">
+      <div class="rotate-gate-icon">📱</div>
+      <h2>请旋转手机横屏</h2>
+      <p>横屏可以看到更宽的路面，也可以继续使用当前方向。</p>
+      <button class="primary-btn" id="rotateFullscreenBtn">全屏并锁定横屏</button>
+      <button class="link-btn" id="portraitBtn">继续使用竖屏</button>
+    </div>
+  </div>
+
+  <div id="boot" class="boot">
+    <div class="boot-logo">
+      <span class="boot-bolt">⚡</span>
+      <div>
+        <strong>雷霆赛车 2</strong>
+        <small>THUNDER RUSH · 同人复刻</small>
+      </div>
+    </div>
+    <div class="boot-bar"><i></i></div>
+    <p>正在启动引擎…</p>
+  </div>
+
+  <div id="ui" class="ui">
+
+    <!-- ===================== TITLE ===================== -->
+    <section class="screen screen-title active" data-screen="title">
+<header class="lobby-head"><div class="wordmark"><i aria-hidden="true"></i>THUNDER<span>RACING</span></div>
+<nav aria-label="主导航"><span class="current">赛事大厅</span><button data-nav="garage"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3a6 6 0 0 0-7 8L2 17a2.7 2.7 0 0 0 4 4l7-7a6 6 0 0 0 7-8l-4 4-3-3 3-4z"/></svg>车库</button><button data-nav="room">联机对战</button><button data-nav="records"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 17v-5h3v5m3 0V6h3v11m3 0V9h3v8"/></svg>比赛记录</button></nav><button class="lobby-settings" data-nav="settings"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h2m4 0h12"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg><span>设置</span></button></header><div class="cover"><div class="cover-inner"><div class="series-label"><i></i> ARCADE RACING</div>
+<h1 aria-label="雷霆赛车 2"><span>RAGING</span><span>THUNDER <b>2</b></span></h1>
+<p class="cover-name">雷霆赛车 <em>Ⅱ</em></p>
+<div class="launch-actions"><button id="instantBtn" class="launch"><i aria-hidden="true">▶</i> 立即开跑</button><button data-nav="setup" data-mode="quick" class="configure">自选比赛 <b>›</b></button></div></div></div><div class="mode-shelf"><div class="shelf-heading"><h2>选择赛事</h2><span>RACE MODES</span><i></i></div><div class="mode-grid"><button class="mode-tile" data-nav="setup" data-mode="career"><span class="mode-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v6c0 4-2 6-5 6s-5-2-5-6zM7 5H3v2c0 3 2 5 5 5m9-7h4v2c0 3-2 5-5 5m-4 3v5m-5 1h10"/></svg></span><span class="mode-copy"><small>CAREER</small><strong>生涯杯赛</strong><span>赢取奖金，升级座驾</span></span><b aria-hidden="true">↗</b></button><button class="mode-tile" data-nav="setup" data-mode="timetrial"><span class="mode-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 14l4-4M9 2h6m-3 0v4m7 1 2-2"/></svg></span><span class="mode-copy"><small>TIME ATTACK</small><strong>计时挑战</strong><span>挑战个人最快圈速</span></span><b aria-hidden="true">↗</b></button><button class="mode-tile" data-nav="setup" data-mode="survival"><span class="mode-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 4v6c0 5-5 9-8 10-3-1-8-5-8-10V6z"/><path d="m13 7-4 6h4l-2 4 5-7h-4z"/></svg></span><span class="mode-copy"><small>SURVIVAL</small><strong>生存淘汰</strong><span>每圈淘汰末位车手</span></span><b aria-hidden="true">↗</b></button><button class="mode-tile" data-nav="setup" data-mode="arcade"><span class="mode-symbol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h5l4-10h10l-5 12H5"/><path d="M3 7h4m-6 4h5m9-3-3 5h4l-3 4"/></svg></span><span class="mode-copy"><small>ARCADE</small><strong>街机挑战</strong><span>抢在倒计时前冲线</span></span><b aria-hidden="true">↗</b></button></div></div><footer class="lobby-foot"><div><kbd>←</kbd><kbd>→</kbd> 转向 <kbd>SPACE</kbd> 刹车 <kbd>SHIFT</kbd> 氮气</div><span>本地存档 <i></i></span><button id="installBtn" class="link-btn hidden">安装到桌面</button></footer>
+    </section>
+
+    <section class="screen screen-room" data-screen="room">
+      <header class="panel-head"><button class="icon-btn back" data-back="title" aria-label="返回">‹</button><div class="head-title"><h2>联机对战</h2><p>同一服务器 · 2–6 位车手</p></div></header>
+      <div class="room-box side-card"><div id="roomEntry">
+        <label>主场赛道 <select id="roomTrack"></select></label>
+        <button class="primary-btn" id="roomCreate">创建房间</button>
+        <label>加入已有房间 <input id="roomCode" maxlength="6" placeholder="六位房间码" autocomplete="off"></label>
+        <button class="ghost-btn" id="roomJoin">加入房间</button></div>
+        <div id="roomLobby" hidden><p>房间码</p><strong id="roomNumber"></strong><p id="roomDrivers"></p><button class="primary-btn" id="roomStart">开始比赛</button></div>
+        <p id="roomStatus" role="status"></p></div>
+    </section>
+
+    <!-- ===================== SETUP ===================== -->
+    <section class="screen screen-setup" data-screen="setup">
+      <header class="panel-head">
+        <button class="icon-btn back" data-back="title" aria-label="返回">‹</button>
+        <div class="head-title">
+          <h2 id="setupTitle">快速比赛</h2>
+          <p id="setupSubtitle">选择赛道、赛车与难度</p>
+        </div>
+        <div class="head-mode" id="modeChips">
+          <button class="chip" data-mode-tab="quick">快速</button>
+          <button class="chip" data-mode-tab="championship">锦标赛</button>
+          <button class="chip" data-mode-tab="timetrial">计时</button>
+          <button class="chip" data-mode-tab="career">生涯</button><button class="chip" data-mode-tab="survival">生存</button><button class="chip" data-mode-tab="arcade">街机</button>
+        </div>
+      </header>
+
+      <div class="setup-grid">
+        <div class="setup-main">
+          <div class="section-label"><span>01</span> 赛道</div>
+          <div class="track-list" id="trackList"></div>
+
+          <div class="section-label"><span>02</span> 赛车</div>
+          <div class="car-list" id="carList"></div>
+        </div>
+
+        <aside class="setup-side">
+          <div class="side-card">
+            <div class="side-card-title">比赛设置</div>
+            <label class="field">
+              <span>难度</span>
+              <div class="segmented" id="difficultySeg"></div>
+            </label>
+            <label class="field">
+              <span>圈数</span>
+              <div class="readonly" id="lapInfo">3 圈</div>
+            </label>
+            <div class="field">
+              <span>操控</span>
+              <div class="segmented" id="steerSeg">
+                <button data-steer="buttons">触屏</button>
+                <button data-steer="tilt">重力</button>
+              </div>
+            </div>
+            <p class="tilt-status" data-tilt-status role="status"></p>
+          </div>
+
+          <div class="side-card summary" id="setupSummary"></div>
+
+          <button class="start-btn" id="startBtn">
+            <span>开始比赛</span>
+            <small>Tab 选择 · Enter 确认</small>
+          </button>
+          <p class="hint">提示：刹车入弯，出弯按氮气。撞墙会减速。</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== GARAGE ===================== -->
+    <section class="screen screen-garage" data-screen="garage">
+      <header class="panel-head">
+        <button class="icon-btn back" data-back="title" aria-label="返回">‹</button>
+        <div class="head-title">
+          <h2>车库</h2>
+          <p>车辆性能与改装</p>
+        </div>
+        <div class="garage-count" id="garageIndex">1 / 8</div>
+      </header>
+      <div class="garage-body">
+        <div class="garage-left">
+          <button class="icon-btn garage-arrow" id="garagePrev" aria-label="上一辆">‹</button>
+          <button class="icon-btn garage-arrow" id="garageNext" aria-label="下一辆">›</button>
+        </div>
+        <aside class="garage-panel">
+          <div class="garage-name">
+            <h3 id="garageName">—</h3>
+            <p id="garageTag">—</p>
+          </div>
+          <div class="stat-bars" id="garageStats"></div>
+          <p class="garage-desc" id="garageDesc"></p>
+          <div class="garage-flavor" id="garageFlavor"></div><div id="tuning"></div>
+          <button class="primary-btn" id="garageRace">用这辆车比赛</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== SETTINGS ===================== -->
+    <section class="screen screen-settings" data-screen="settings">
+      <header class="panel-head">
+        <button class="icon-btn back" data-back="title" aria-label="返回">‹</button>
+        <div class="head-title"><h2>设置</h2><p>修改后立即生效</p></div>
+      </header>
+      <div class="settings-body">
+        <div class="settings-col">
+          <div class="side-card">
+            <div class="side-card-title">操控</div>
+            <label class="field">
+              <span>转向方式</span>
+              <div class="segmented" id="setSteer">
+                <button data-steer="buttons">触屏 / 键盘</button>
+                <button data-steer="tilt">重力感应</button>
+              </div>
+            </label>
+            <label class="field switch-field">
+              <span>反转重力方向</span>
+              <input type="checkbox" id="setTiltInvert" />
+              <i class="switch"></i>
+            </label>
+            <label class="field switch-field">
+              <span>比赛震动</span>
+              <input type="checkbox" id="setHaptics" checked />
+              <i class="switch"></i>
+            </label>
+            <button class="ghost-btn" id="calibrateBtn">校准重力感应</button>
+            <p class="tilt-status" data-tilt-status role="status"></p>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title">视角与画质</div>
+            <label class="field">
+              <span>默认视角</span>
+              <div class="segmented" id="setCamera"></div>
+            </label>
+            <label class="field">
+              <span>画质</span>
+              <div class="segmented" id="setQuality"></div>
+            </label>
+            <button class="ghost-btn fullscreen-btn" id="fullscreenBtn">进入全屏</button>
+          </div>
+        </div>
+
+        <div class="settings-col">
+          <div class="side-card">
+            <div class="side-card-title">声音</div>
+            <label class="field switch-field">
+              <span>引擎与音效</span>
+              <input type="checkbox" id="setSfx" checked />
+              <i class="switch"></i>
+            </label>
+            <label class="field switch-field">
+              <span>背景音乐</span>
+              <input type="checkbox" id="setMusic" checked />
+              <i class="switch"></i>
+            </label>
+            <div class="volume-row">
+              <span>音量</span>
+              <input type="range" id="setVolume" min="0" max="100" value="85" />
+              <b id="volumeValue">85</b>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-title">数据</div>
+            <button class="ghost-btn danger" id="resetRecordsBtn">清除本地记录</button>
+            <p class="tiny">记录保存在本机浏览器 / App 内，不会上传。</p>
+            <div class="about">
+              <strong>雷霆赛车 2 · 同人复刻</strong>
+              <p>本项目为个人练习作品，非官方产品，与 Polarbit / Pixelbite 无关联。赛道、场景与代码为原创程序化生成；极光 X 与熔岩 GT 使用 Unity Fan、Eric Chadwick / Darmstadt Graphics Group 的 <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>），经减面与材质改造。赤焰 RS、烈风 R、暗影 S 采用 JaronKBragg7337 的 <a href="https://github.com/JaronKBragg7337/spectral-gt-rs" target="_blank" rel="noopener">Spectral GT RS</a>（CC0），雷霆 GT、荒野 V8 和冰刃使用 vicent091036 的 <a href="https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6" target="_blank" rel="noopener">Ferrari 458 Italia</a>，车模经减面、坐标及材质调整，沿用 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>。路面取自 Poly Haven 的 <a href="https://polyhaven.com/a/asphalt_04" target="_blank" rel="noopener">Asphalt 04</a>（CC0）。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RECORDS ===================== -->
+    <section class="screen screen-records" data-screen="records">
+      <header class="panel-head">
+        <button class="icon-btn back" data-back="title" aria-label="返回">‹</button>
+        <div class="head-title"><h2>记录</h2><p>本机最佳成绩</p></div>
+        <button class="ghost-btn small" id="recordsReset">清除</button>
+      </header>
+      <div class="records-body" id="recordsBody"></div>
+    </section>
+
+    <!-- ===================== RACE HUD ===================== -->
+    <section class="hud" id="hud" data-screen="hud">
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-pos"><span id="hudPlace">1</span><small>/<b id="hudTotal">6</b></small></div>
+          <div class="hud-lap">
+            <span>圈</span>
+            <strong id="hudLap">1</strong>
+            <small>/<b id="hudLaps">3</b></small>
+          </div>
+        </div>
+        <div class="hud-center"><div class="race-rule" id="raceRule"></div>
+          <div class="hud-time" id="hudTime">00:00.000</div>
+          <div class="hud-laptime">本圈 <b id="hudLapTime">00:00.000</b></div>
+        </div>
+        <div class="hud-right">
+          <button class="hud-icon" id="pauseBtn" aria-label="暂停">Ⅱ</button>
+          <button class="hud-icon" id="cameraBtn" aria-label="切换视角">◎</button>
+        </div>
+      </div>
+
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="220" height="220"></canvas>
+        <div class="minimap-best" id="minimapBest">最佳圈 --:--.---</div>
+      </div>
+
+      <button id="quickRecoverBtn" class="quick-recover" hidden>回到赛道</button>
+      <div class="wrongway hidden" id="wrongWay">⚠ 逆行</div>
+      <div class="center-toast" id="toast"></div>
+      <div class="countdown hidden" id="countdown"></div>
+      <div class="lap-flash hidden" id="lapFlash"></div>
+
+      <div class="hud-bottom">
+        <div class="speedo">
+          <div class="speedo-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="speedo-track" cx="60" cy="60" r="52" />
+              <circle class="speedo-fill" id="speedArc" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="speedo-text">
+              <strong id="hudSpeed">0</strong>
+              <small>KM/H</small>
+            </div>
+          </div>
+          <div class="gear">
+            <b id="hudGear" aria-label="挡位">1</b>
+            <span class="tach"><span><b id="hudRpm">1.1</b>k RPM</span><i><i id="rpmFill"></i></i></span>
+          </div>
+        </div>
+
+        <div class="nitro-wrap">
+          <div class="nitro-label"><span>NITRO</span><b id="hudNitro">55</b></div>
+          <div class="nitro-bar"><i id="nitroFill"></i></div>
+          <div class="nitro-hint">Shift / N · 氮气</div>
+        </div>
+
+        <div class="laptimes" id="hudLaptimes"></div>
+      </div>
+
+      <div class="touch-controls" id="touchControls">
+        <button class="tc tc-left" data-action="left" aria-label="左转">◀</button>
+        <button class="tc tc-right" data-action="right" aria-label="右转">▶</button>
+        <button class="tc tc-brake" data-action="brake" aria-label="刹车">刹车</button>
+        <button class="tc tc-nitro" data-action="nitro" aria-label="氮气">氮气</button>
+      </div>
+
+      <div class="pause-menu hidden" id="pauseMenu">
+        <div class="modal">
+          <h2>已暂停</h2>
+          <p id="pauseSub">比赛暂停中</p>
+          <button class="primary-btn" id="resumeBtn">继续比赛</button>
+          <button class="ghost-btn" id="recoverBtn">回到赛道</button>
+          <button class="ghost-btn" id="restartBtn">重新开始</button>
+          <button class="ghost-btn danger" id="quitBtn">退出到主菜单</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RESULTS ===================== -->
+    <section class="screen screen-results" data-screen="results">
+      <div class="results-wrap">
+        <div class="results-head">
+          <div class="results-medal" id="resultMedal">🏁</div>
+          <h2 id="resultTitle">比赛结束</h2>
+          <p id="resultSub">—</p>
+        </div>
+        <div class="results-stats" id="resultStats"></div>
+        <div class="results-order" id="resultOrder"></div>
+        <div class="results-actions" id="resultActions"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script type="module">
+    // A previous install may still serve old modules on the first online visit.
+    // Activate the complete bundle before starting a new race on that visit.
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      const previous = navigator.serviceWorker.controller;
+      if (previous) {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!document.body.classList.contains('racing')) location.reload();
+        }, { once: true });
+      }
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(console.warn);
+    }
+    import('./src/main.js');
+  </script>
+</body>
+</html>

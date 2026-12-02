@@ -1,0 +1,22 @@
+{
+  "name": "thunder-racing-2-replica",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "雷霆赛车2 同人复刻 — 3D 街机竞速 PWA",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test": "node scripts/smoke-test.mjs",
+    "test:interaction": "node scripts/interaction-test.mjs",
+    "test:modes": "node scripts/race-modes-test.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "apk": "bash scripts/build-apk.sh"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
