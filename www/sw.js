@@ -1,10 +1,10 @@
 /* 雷霆赛车 2 同人复刻 — 离线缓存 Service Worker */
-const VERSION = 'thunder-rush-v18';
+const VERSION = 'thunder-rush-v19';
 const CORE = [
   './',
   './index.html',
   './styles.css?v=10',
-  './coast.html', './coast.css', './src/coast-drive.js', './src/coast-road.js',
+  './coast.html', './coast.css', './src/coast-drive.js?v=2', './src/model-assets.js?coast=1', './src/trackData.js?coast=1', './src/coast-road.js',
   './models/coast-gt.glb', './models/coast-gt-far.glb', './art/coast-limestone.webp',
   ...['gt','rs','x','v8','s','r','lava','ice','coast-gt'].map(id => './art/' + id + '.webp'),
   './art/grid-cover.jpg',

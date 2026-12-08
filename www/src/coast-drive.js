@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import { loadCoastGT, buildExternalCar } from './model-assets.js';
-import { getCar } from './trackData.js';
+import { loadCoastGT, buildExternalCar } from './model-assets.js?coast=1';
+import { getCar } from './trackData.js?coast=1';
 import { Input } from './input.js';
 import { AudioManager } from './audio.js';
 import { Storage } from './storage.js';

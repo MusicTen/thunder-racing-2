@@ -8,6 +8,15 @@ const browser=await chromium.launch({
   args:['--enable-unsafe-swiftshader'],
 });
 try {
+  // Returning players can have the previous game's unversioned modules in a cache.
+  const returning=await browser.newContext({serviceWorkers:'block'});
+  await returning.route(/\/src\/model-assets\.js$/,route=>route.fulfill({
+    contentType:'text/javascript',body:'export const previousRelease = true;'
+  }));
+  const first=await returning.newPage();
+  await first.goto(new URL('coast.html',base.endsWith('/')?base:base+'/').href);
+  await first.waitForFunction(()=>Number(document.querySelector('#speed')?.textContent)>0,null,{timeout:90000});
+  await returning.close();
   const context=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   const page=await context.newPage();
   page.setDefaultTimeout(90000);
@@ -38,7 +47,7 @@ try {
     const T=await import('./vendor/three.module.min.js');
     const {CoastalRoad,SECTION}=await import('./src/coast-road.js');
     const {getCar}=await import('./src/trackData.js');
-    const {buildExternalCar}=await import('./src/model-assets.js');
+    const {buildExternalCar}=await import('./src/model-assets.js?coast=1');
     const car=buildExternalCar(getCar('coast-gt'),1,true);
     const before=car.wheels[0].node.rotation.x;car.spinWheels(.1,35);car.setSteer(.6);car.setBrake(true);
     const bindings=!!(car.bodyMat && car.brakeMat && car.wheels.length===4 && car.frontPivots.length===2
