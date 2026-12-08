@@ -1,11 +1,12 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { finishGT } from './coast-finish.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { canvasTexture, makeBlobShadowTexture, makeGlowTexture } from './util.js';
 
 // Race-ready derivatives and their attribution are documented in the README.
 // Models are loaded lazily; the procedural car model stays as the offline/early fallback.
 const MODEL_FILES = {
-  coastGT: './models/coast-gt.glb',
+  coastGT: './models/coast-gt.glb?v=2',
   endurance: './models/endurance.glb',
   rally: './models/rally.glb',
   concept: './models/thunder-gt.glb',
@@ -15,7 +16,7 @@ const MODEL_FILES = {
 };
 
 const DISTANT_FILES = {
-  coastGT: './models/coast-gt-far.glb',
+  coastGT: './models/coast-gt-far.glb?v=2',
   endurance: './models/endurance-far.glb',
   rally: './models/rally-far.glb',
   concept: './models/thunder-gt-far.glb',
@@ -148,6 +149,7 @@ export function buildExternalCar(def, number, isPlayer = false) {
       m.map = competitionLivery(def, number);
       m.color.setHex(0xffffff);
     }
+    if (def.model === 'coastGT') finishGT(m);
     m.userData.own = true;
     clonedMats.set(mat.uuid, m);
     return m;
@@ -162,7 +164,7 @@ export function buildExternalCar(def, number, isPlayer = false) {
       else o.material = cloneMat(o.material);
     }
     if (!o.isSprite) {
-      o.castShadow = true;
+      o.castShadow = !(def.model==='coastGT' && o.material.transparent);
       o.receiveShadow = true;
     }
     if (o.material.name === 'paint') bodyMat = o.material;
@@ -291,10 +293,10 @@ export function buildExternalCar(def, number, isPlayer = false) {
   const profile = [[.067,0],[.105,.13],[.081,.32],[.072,.45],[.047,.67],[.001,1.0]];
   const jetGeo = new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),12);
   jetGeo.rotateX(-Math.PI/2);
-  const nozzles = def.model === 'italia' ? [-.105, .105] : [-.67,.67];
+  const nozzles = def.model === 'italia' ? [-.105, .105] : def.model==='coastGT' ? [-.57,.57] : [-.67,.67];
   for (const x of nozzles) {
     const jet = new THREE.Mesh(jetGeo,flameMaterial);
-    jet.position.set(x, def.model === 'concept' ? .30 : .36, -tpl.length*.5);
+    jet.position.set(x, def.model === 'concept' ? .30 : def.model==='coastGT' ? .23 : .36, -tpl.length*.5);
     jet.visible = false;
     group.add(jet);
     flames.push(jet);

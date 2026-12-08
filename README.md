@@ -22,7 +22,7 @@ npm start
 
 [进入海岸公路](https://musicten.github.io/thunder-racing-2/coast.html)。车辆自动巡航，方向键或 A / D 转向，空格刹车，Shift 加速。C 切换前侧跟拍和追车镜头，P 暂停。移动端有对应触控按钮。公路按行驶位置连续生成，前后各保留五段场景。
 
-「布加迪 · 海岸蓝」是依据参考照片独立建模的 Chiron 风格学习作品。车身、马蹄形格栅、四联灯、C 形饰条和四轮均为立体网格。近景和远景 GLB 可用 `node scripts/build-coast-gt.mjs` 重新生成。[下载近景车模](www/models/coast-gt.glb) · [下载远景车模](www/models/coast-gt-far.glb)
+「布加迪 · 海岸蓝」是依据参考照片独立建模的 Chiron 风格学习作品。车身、马蹄形格栅、四联灯、C 形饰条和四轮均为立体网格。海岸场景在运行时叠加清漆反射、胎纹、碳纤维编织纹理、轮辐运动模糊和悬挂反馈。独立 GLB 包含车身几何、UV 和基础材质。近景和远景 GLB 可用 `node scripts/build-coast-gt.mjs` 重新生成。[下载近景车模](www/models/coast-gt.glb) · [下载远景车模](www/models/coast-gt-far.glb)
 
 ## 驾驶
 
@@ -77,6 +77,7 @@ npm test
 
 ## 素材与参考
 
+- 海岸光照使用 Jenelle van Heerden 拍摄、Greg Zaal 处理的 [Ocean View Lookout 1K HDR（Poly Haven，CC0）](https://polyhaven.com/a/ocean_view_lookout)。近处护栏与标线反射按公路切线近似计算。
 - 海岸岩壁使用 Poly Haven 的 Rock Face 03 漫反射贴图，转为 WebP 后沿路段铺设。[原作与 CC0 许可](https://polyhaven.com/a/rock_face_03)
 
 - 烈风 R 与荒野 V8 分别基于 drcollect 的 **Endurance** 和 **Rally-Raid**。游戏版本合并材质、减面、重绑轮组与刹车灯，添加比赛号码与条纹涂装，并制作远景网格和选车预览。模型及派生预览沿用 CC BY 4.0。[Collect Cars 原作](https://github.com/drcollect/collect-cars) · [许可](https://creativecommons.org/licenses/by/4.0/)

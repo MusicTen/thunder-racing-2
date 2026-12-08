@@ -45,13 +45,22 @@ try {
   // Cross 100 km, checking the shared road edge and the number of live sections.
   const result=await page.evaluate(async()=>{
     const T=await import('./vendor/three.module.min.js');
-    const {CoastalRoad,SECTION}=await import('./src/coast-road.js');
+    const {CoastalRoad,SECTION}=await import('./src/coast-road.js?v=2');
     const {getCar}=await import('./src/trackData.js');
-    const {buildExternalCar}=await import('./src/model-assets.js?coast=1');
+    const {buildExternalCar}=await import('./src/model-assets.js?coast=2');
     const car=buildExternalCar(getCar('coast-gt'),1,true);
     const before=car.wheels[0].node.rotation.x;car.spinWheels(.1,35);car.setSteer(.6);car.setBrake(true);
     const bindings=!!(car.bodyMat && car.brakeMat && car.wheels.length===4 && car.frontPivots.length===2
       && car.wheels[0].node.rotation.x!==before && car.frontPivots.every(o=>o.rotation.y>0));
+    const {wheelExposure}=await import('./src/coast-finish.js');
+    const exposure=wheelExposure(car);
+    const spoke=car.wheels[0].node.children.find(n=>n.material.name==='spoke');
+    exposure(36);
+    const fast=!spoke.visible;
+    exposure(0);
+    const finishes=!!(fast && spoke.visible && car.bodyMat.roughnessMap &&
+      car.materials.some(m=>m.name==='tyre' && m.bumpMap) &&
+      car.materials.some(m=>m.name==='woven splitter' && m.map));
     const scene=new T.Scene(),road=new CoastalRoad(scene,null,null);
     let maxGap=0, sections=0;
     for(const distance of [0, SECTION-.01, SECTION+.01, 415,13000,100001]){
@@ -65,9 +74,10 @@ try {
       }
       sections=Math.max(sections,scene.children.length);
     }
-    return {bindings,maxGap,sections};
+    return {bindings,finishes,maxGap,sections};
   });
   assert.ok(result.bindings);
+  assert.ok(result.finishes);
   assert.equal(result.sections,11);
   assert.ok(result.maxGap<.00003,JSON.stringify(result));
   await page.evaluate(()=>navigator.serviceWorker.ready);

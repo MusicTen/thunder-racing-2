@@ -66,6 +66,21 @@ export class CoastalRoad {
     this.scene=scene;
     this.sections=new Map();
     this.road=new T.MeshStandardMaterial({map:asphalt,roughness:.91});
+    this.shutter={value:0};
+    // The road UV runs forward one unit per 20 m. Average an exposure along
+    // this axis only, preserving crisp edges in the direction of travel.
+    this.road.onBeforeCompile=shader=>{
+      shader.uniforms.shutter=this.shutter;
+      shader.fragmentShader='uniform float shutter;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+        #ifdef USE_MAP
+          vec2 dv=vec2(0.,shutter*.25);
+          vec4 asphalt=texture2D(map,vMapUv)*.24;
+          asphalt+=(texture2D(map,vMapUv+dv)+texture2D(map,vMapUv-dv))*.21;
+          asphalt+=(texture2D(map,vMapUv+dv*2.)+texture2D(map,vMapUv-dv*2.))*.17;
+          diffuseColor*=asphalt;
+        #endif
+      `);
+    };
     this.stone=new T.MeshStandardMaterial({map:rock,color:'#e1d8c3',roughness:.95,side:T.DoubleSide});
     this.rail=new T.MeshStandardMaterial({color:'#b6bdbe',metalness:.67,roughness:.33,side:T.DoubleSide});
     this.leaves=new T.MeshLambertMaterial({map:pineAtlas(),alphaTest:.38,side:T.DoubleSide});
@@ -101,7 +116,7 @@ export class CoastalRoad {
       obj.position.copy(roadPoint(s,(i%2?1:-1)*(HALF+.34),start));obj.position.y+=.35;
       obj.rotation.set(0,heading(s),0);obj.updateMatrix();poles.setMatrixAt(i,obj.matrix);
     }
-    group.add(poles);
+    poles.castShadow=true;group.add(poles);
     const rnd=mulberry32(Math.imul(index,16777619)^13793);
     const trees=new T.InstancedMesh(this.treeGeometry,this.leaves,80);
     const tint=new T.Color();
@@ -142,6 +157,7 @@ export class CoastalRoad {
 
 export function makeSea(){
   const material=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
     uniforms:{time:{value:0},travel:{value:0}},
     vertexShader:`varying vec3 world;void main(){world=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
     fragmentShader:`varying vec3 world;uniform float time,travel;
@@ -158,11 +174,12 @@ export function makeSea(){
         float fresnel=pow(1.-max(dot(n,eye),0.),3.);
         vec3 col=mix(vec3(.027,.135,.22),vec3(.25,.42,.55),fresnel)+(.009*a+.011*b)+sparkle*vec3(2.5,2.3,1.8);
         col=mix(col,vec3(.48,.62,.73),smoothstep(130.,850.,length(world.xz-cameraPosition.xz))*.83);
-        gl_FragColor=vec4(col,1.);
+        float haze=smoothstep(280.,1000.,length(world.xz-cameraPosition.xz));
+        gl_FragColor=vec4(col,1.-haze);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   });
-  const sea=new T.Mesh(new T.PlaneGeometry(3500,3500),material);sea.rotation.x=-Math.PI/2;
+  const sea=new T.Mesh(new T.PlaneGeometry(3500,3500),material);sea.rotation.x=-Math.PI/2;sea.renderOrder=-3;
   return sea;
 }

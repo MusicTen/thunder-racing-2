@@ -18,15 +18,24 @@ const material = (name, color, metalness, roughness, glow) => {
   return m;
 };
 const paint = material('paint','#1255a1',.7,.21);
-const black = material('carbon lacquer','#18212a',.66,.22);
-const glass = material('glass','#253945',.43,.115);
+const black = material('carbon lacquer','#0d131d',.72,.15);
+const composite = material('woven splitter','#343539',.52,.31);
+const seal = material('rubber seal','#090b0e',.06,.61);
+const reflector = material('reflector','#8996a2',.94,.105);
+const rotor = material('brushed rotor','#484749',.76,.4);
+const ceramic = material('caliper','#a13619',.45,.31);
+const lens = material('projector glass','#26394b',.32,.065);
+lens.transparent=true; lens.opacity=.38; lens.depthWrite=false;
+const glass = material('glass','#101922',.24,.066);
 glass.transparent=true;
-glass.opacity=.77;
+glass.opacity=.68;
 glass.depthWrite=false;
 const chrome = material('polished alloy','#c9d0d3',.88,.21);
+const spoke = material('spoke','#4e565e',.79,.31);
+const spokeEdge = material('spoke edge','#909ca6',.9,.23);
 const alloy = material('machined wheel','#8e9ba3',.86,.25);
 const graphite = material('graphite','#2d3339',.56,.35);
-const rubber = material('tyre','#222427',.04,.74);
+const rubber = material('tyre','#171819',.04,.74);
 const recess = material('intake shadow','#101519',.16,.55);
 const led = material('daylight','#deeefe',.2,.18,'#b5d6f8');
 const tail = material('taillamp','#a41213',.35,.22,'#ff2019');
@@ -69,9 +78,23 @@ function arch(z){
 }
 function bodyPoint(z,u){
   const a=Math.abs(u),width=section(z,1);
-  const ridge=.065*Math.sin(Math.PI*a)**2*Math.exp(-((a-.68)**2)/.065);
-  const y=T.MathUtils.lerp(section(z,2),section(z,3),a**1.4)+ridge-.06*smooth(.84,1,a);
+  const bonnet=smooth(.74,1.19,z);
+  const shoulder=.79-.18*smooth(1.38,2.19,z);
+  const ridge=.055*Math.exp(-(((a-shoulder)/.16)**2))
+    +bonnet*(.026*Math.exp(-(((a-.39)/.09)**2))-.024*Math.exp(-(((a-.57)/.14)**2)))
+    +.017*Math.exp(-(((z+1.44)/.52)**2))*a;
+
+  const y=T.MathUtils.lerp(section(z,2),section(z,3),a**1.4)+ridge-.064*smooth(.82,1,a);
   return v(u*width,y,z-.22*a*a*smooth(1.52,2.19,z)+.10*a*a*(1-smooth(-2.22,-1.8,z)));
+}
+// The character line under the window flows into an inset air channel.
+function flank(z,u,side){
+  const p=bodyPoint(z,side);
+  const door=smooth(-1.02,-.58,z)*(1-smooth(.48,.98,z));
+  const sculpt=.022*Math.sin(u*Math.PI)-.054*u
+    +.017*Math.exp(-(((u-.22)/.13)**2))-.064*door*Math.sin(u*Math.PI)**2
+    -.045*Math.exp(-(((z+.45)/.32)**2))*Math.sin(Math.PI*u);
+  return v(p.x+side*sculpt,T.MathUtils.lerp(p.y,Math.min(arch(z),p.y-.016),u),p.z);
 }
 function cabin(z,angle){
   const rise=.46*Math.sin(Math.PI*clamp((z+1.52)/2.55,0,1))**.82;
@@ -82,30 +105,64 @@ async function build(far){
   const scene=new T.Scene(), buckets=new Map();
   const detail=(near,low)=>far?low:near;
   function part(mat,geo,owner=scene){
-    geo.deleteAttribute('uv');
+    // Use metre-scaled coordinates across joined panels. Lathed tyres retain
+    // their angular UVs, including the wrap seam along the circumference.
+    if(mat!==rubber || !geo.attributes.uv){
+      const pos=geo.attributes.position,uv=[];
+      for(let i=0;i<pos.count;i++){
+        const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+        uv.push(x+.59*z,y+.81*z);
+      }
+      geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    }
     const parts=buckets.get(owner)||new Map();buckets.set(owner,parts);
     if(!parts.has(mat))parts.set(mat,[]);
     parts.get(mat).push(geo.index?geo.toNonIndexed():geo);
   }
   function tube(mat,points,r,owner=scene,closed=false){
+    if(mat===graphite && r<.0035 && !far){
+      const a=points[0],b=points.at(-1),axis=b.clone().sub(a);
+      const strand=new T.CylinderGeometry(r,r,axis.length(),4,1,true);
+      strand.applyQuaternion(new T.Quaternion().setFromUnitVectors(v(0,1,0),axis.normalize()));
+      part(mat,strand.translate(...a.clone().lerp(b,.5).toArray()),owner);return;
+    }
     const curve=new T.CatmullRomCurve3(points,closed,'centripetal');
-    part(mat,new T.TubeGeometry(curve,Math.max(points.length,points.length*detail(3,1)),r,detail(7,4),closed),owner);
+    const samples=points.length*detail(closed?3:points.length>10?1:2,1);
+    part(mat,new T.TubeGeometry(curve,samples,r,detail(6,4),closed),owner);
   }
   function oval(mat,x,y,z,rx,ry,rz,owner=scene){
-    part(mat,new T.SphereGeometry(1,detail(24,12),detail(12,6)).scale(rx,ry,rz).translate(x,y,z),owner);
+    part(mat,new T.SphereGeometry(1,detail(rx<.09?12:20,10),detail(rx<.09?6:10,5)).scale(rx,ry,rz).translate(x,y,z),owner);
   }
   function box(mat,x,y,z,w,h,d,owner=scene){
     part(mat,new T.BoxGeometry(w,h,d).translate(x,y,z),owner);
   }
   for(const [start,end,finish] of [[-2.22,-.60,black],[-.60,2.19,paint]]){
-    part(finish,surface(detail(80,36),detail(44,18),(t,u)=>bodyPoint(start+(end-start)*t,u*2-1)));
+    part(finish,surface(detail(64,32),detail(40,18),(t,u)=>bodyPoint(start+(end-start)*t,u*2-1)));
     for(const side of [-1,1]){
-      part(finish,surface(detail(120,60),8,(t,u)=>{
-        const z=start+(end-start)*t, p=bodyPoint(z,side);
-        const bottom=arch(z);
-        const x=p.x+side*(.023*Math.sin(u*Math.PI)-.06*u);
-        return v(x,T.MathUtils.lerp(p.y,Math.min(bottom,p.y-.016),u),p.z);
-      }));
+      part(finish,surface(detail(96,48),detail(14,7),(t,u)=>flank(start+(end-start)*t,u,side)));
+    }
+  }
+  if(!far)for(const side of [-1,1]){
+    // Raised bonnet shoulders, panel breaks and the windscreen cowl.
+    for(const sign of [.36,.675]){
+      const line=Array.from({length:32},(_,i)=>{
+        const t=i/31,z=1.02+1.166*t;
+        const p=bodyPoint(z,side*(sign+.115*(1-t)-.083*t*t));
+        p.y+=.001;return p;
+      });
+      tube(seal,line,sign<.5?.0028:.0018);
+    }
+    const door=[];
+    for(const [z,u] of [[-.53,.01],[-.44,.2],[-.42,.49],[-.36,.76],[-.24,.89],[.06,.916],[.51,.915],[.70,.86],[.77,.59],[.785,.27],[.75,.02]]){
+      const pt=flank(z,u,side);pt.x+=side*.004;door.push(pt);
+    }
+    tube(seal,door,.0042);
+    tube(chrome,Array.from({length:25},(_,i)=>flank(-.51+i*.052,.055,side)),.004);
+    const crease=Array.from({length:33},(_,i)=>flank(-.50+i*.04,.86,side));
+    tube(paint,crease,.009);
+    if(side===1){
+      const wiper=Array.from({length:15},(_,i)=>cabin(1.023,.48+2.18*i/14));
+      tube(seal,wiper,.011);
     }
   }
   // Glazing, roof spine and narrow bonded seals share the same curved canopy.
@@ -137,18 +194,41 @@ async function build(far){
     tube(black,seam,.022);
     // A chrome C-line encloses the dark scallop behind each door.
     const sidePoint=(x,y,z)=>v(side*x,y,z);
-    oval(recess,side*.953,.49,-.64,.032,.216,.39);
-    const cLine=[[.91,.19,.86],[.935,.19,.10],[.966,.22,-.55],[.986,.38,-.92],
-      [.992,.64,-1.02],[.957,.79,-.96]].map(p=>sidePoint(...p));
+    // Concave, tapered inlet surrounded by the painted return and the C-line.
+    const inlet=(t,u)=>{
+      const z=-.95+.46*t+.12*(u-.5);
+      const half=.263*Math.sin(Math.PI*t)**.65;
+      return sidePoint(1.009-.117*t-.015*Math.sin(Math.PI*u),.49+(2*u-1)*half,z);
+    };
+    part(seal,surface(28,10,inlet));
+    for(const edge of [0,1]){
+      tube(black,Array.from({length:27},(_,i)=>inlet(i/26,edge)),.014);
+    }
+    if(!far)for(let j=1;j<10;j++){
+      const slat=Array.from({length:12},(_,i)=>inlet(i/14+.09,j/10));
+      tube(graphite,slat,.0032);
+    }
+    if(!far){
+      for(const phi of [.77,2.37]){
+        if((phi<1)!==(side>0))continue;
+        tube(black,Array.from({length:20},(_,i)=>cabin(.16+.86*i/19,phi)),.025);
+      }
+      tube(seal,Array.from({length:31},(_,i)=>cabin(-1.43+2.41*i/30,side>0?.033:Math.PI-.033)),.012);
+      tube(black,Array.from({length:16},(_,i)=>cabin(-.64+.23*i/15,side>0?.043+.71*i/15:Math.PI-.043-.71*i/15)),.023);
+    }
+    const cLine=[[.94,.18,.86],[.947,.18,.10],[.98,.215,-.55],[1.01,.38,-.92],
+      [1.018,.64,-1.02],[.99,.792,-.96]].map(p=>sidePoint(...p));
     for(const [z,phi] of [[-.94,.18],[-.84,.5],[-.67,.70],[-.44,.76],[-.12,.76]]){
       const pt=cabin(z,side>0?phi:Math.PI-phi);pt.x+=side*.004;cLine.push(pt);
     }
-    tube(chrome,cLine,.012);
-    tube(graphite,[[.88,.145,1],[.96,.145,.20],[.98,.17,-.66],[.94,.20,-1.02]].map(p=>sidePoint(...p)),.042);
+    tube(chrome,cLine,.015);
+    tube(composite,[[.88,.145,1],[.96,.145,.20],[.98,.17,-.66],[.94,.20,-1.02]].map(p=>sidePoint(...p)),.042);
     tube(graphite,[[.72,.83,.66],[.95,.88,.60],[1.02,.89,.56]].map(p=>sidePoint(...p)),.021);
     oval(black,side*1.035,.905,.54,.115,.055,.152);
     oval(chrome,side*1.04,.905,.439,.083,.035,.032);
-    tube(graphite,[[.95,.69,.25],[.97,.69,.11]].map(p=>sidePoint(...p)),.014);
+    const handle=flank(-.22,.17,side);
+    oval(seal,handle.x,handle.y,handle.z,.014,.023,.10);
+    oval(chrome,handle.x+side*.016,handle.y+.005,handle.z,.013,.011,.08);
     for(const ax of wheelZ){
       const lip=Array.from({length:29},(_,i)=>{
         const angle=Math.PI*i/28, z=ax+.411*Math.cos(angle);
@@ -159,9 +239,16 @@ async function build(far){
   }
   // Build the bumper as a continuous curved skin with real openings. Its upper
   // boundary is exactly the final bonnet section. Each recess sits behind it.
-  function fascia(x,y,depth=0){ return v(x,y,2.19-.22*(x/.87)**2+depth); }
-  const shoe=[[-.217,.142],[-.253,.22],[-.245,.355],[-.19,.448],[-.082,.499],[0,.506],
+  function fascia(x,y,depth=0){
+    const curve=.026*Math.sin((y-.12)*Math.PI/.42)*(.4+.6*Math.cos(x*7))*(1-smooth(.425,.52,y));
+    return v(x,y,2.19-.22*(x/.87)**2+curve+depth);
+  }
+  const outlinePoints=[[-.217,.142],[-.253,.22],[-.245,.355],[-.19,.448],[-.082,.499],[0,.506],
     [.082,.499],[.19,.448],[.245,.355],[.253,.22],[.217,.142],[0,.126]];
+  const shoeCurve=new T.CatmullRomCurve3(outlinePoints.map(([x,y])=>v(x,y,0)),true);
+  const shoe=Array.from({length:detail(48,24)},(_,i)=>{
+    const {x,y}=shoeCurve.getPoint(i/detail(48,24));return [x,y];
+  });
   const vent=[[.32,.164],[.77,.167],[.846,.212],[.828,.394],[.722,.437],[.34,.403],[.298,.345]];
   const light=[[.405,.467],[.51,.461],[.784,.494],[.854,.526],[.842,.565],[.706,.559],[.425,.523]];
   const bezel=new T.Shape();
@@ -191,20 +278,40 @@ async function build(far){
       const x=side*(.467+k*.098), y=.492+k*.0125;
       const outline=[[-.035,.016],[.031,.017],[.036,.011],[.033,-.016],[-.03,-.016],[-.036,-.006]]
         .map(([dx,dy])=>fascia(x+dx,y+dy,-.012));
-      tube(led,outline,.0044,scene,true);
+      tube(led,outline,.0042,scene,true);
+      if(!far){
+        const c=fascia(x,y,-.023);
+        oval(reflector,c.x,c.y,c.z,.031,.015,.009);
+        oval(lens,c.x,c.y,c.z+.009,.029,.014,.011);
+        tube(reflector,outline.map(p=>p.clone().add(v(0,-.004,-.004))),.005,scene,true);
+      }
     }
-    for(let k=0;k<3;k++)tube(graphite,[.36,.54,.78].map(x=>fascia(side*x,.205+k*.058,-.025)),.008);
-    // A short return closes the curved flank between the fascia and the wheel arch.
-    part(paint,surface(10,6,(t,u)=>{
-      const p=bodyPoint(2.19,side);
-      return v(side*(.87-.037*t+.019*Math.sin(t*Math.PI)),p.y*(1-t)+.151*t,p.z-.15*u);
+    if(!far){
+      // Two slanted sets of wires recess behind the painted bumper opening.
+      for(const dir of [-1,1])for(let k=0;k<39;k++){
+        const pts=[];
+        for(let j=0;j<24;j++){
+          const y=.171+j*.011,x=.192+k*.02+dir*(y-.29)*.61;
+          if(x>.309+.09*Math.abs(y-.3) && x<.828-.31*Math.abs(y-.305) && y<.39+x*.038)pts.push(fascia(x*side,y,-.034));
+        }
+        if(pts.length>1)tube(graphite,[pts[0],pts[pts.length>>1],pts.at(-1)],.00185);
+      }
+      tube(black,mirror(light).map(([x,y])=>fascia(x,y,.002)),.006,scene,true);
+    }
+    tube(composite,[.34,.51,.69,.79].map(x=>fascia(side*x,.186,.004)),.012);
+    // Bridge the perimeter to the last sampled side panel without a gap.
+    const edge=[bodyPoint(2.19,side),fascia(side*.889,.44),fascia(side*.856,.173),fascia(side*.78,.119)];
+    part(paint,surface(3,6,(t,u)=>{
+      const pt=edge[Math.round(t*3)].clone();
+      return pt.lerp(flank(2.19,t,side),u).add(v(side*.014*Math.sin(u*Math.PI),0,0));
     }));
+    tube(composite,[fascia(side*.78,.125,.014),fascia(side*.85,.132,.01),v(side*.89,.149,1.895),v(side*.913,.155,1.813)],.021);
   }
   const skin=new T.ShapeGeometry(bezel).toNonIndexed();
   const flat=skin.attributes.position,vertices=[];
   function skinTriangle(a,b,c){
     const dist=Math.max(a.distanceTo(b),b.distanceTo(c),c.distanceTo(a));
-    if(dist>.13){
+    if(dist>detail(.076,.135)){
       const ab=a.clone().lerp(b,.5),bc=b.clone().lerp(c,.5),ca=c.clone().lerp(a,.5);
       skinTriangle(a,ab,ca);skinTriangle(ab,b,bc);skinTriangle(ca,bc,c);skinTriangle(ab,bc,ca);
     }else for(const p of [a,b,c])vertices.push(...fascia(p.x,p.y).toArray());
@@ -212,14 +319,18 @@ async function build(far){
   for(let i=0;i<flat.count;i+=3)skinTriangle(...[i,i+1,i+2].map(n=>new T.Vector3().fromBufferAttribute(flat,n)));
   const face=new T.BufferGeometry();face.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   const normals=[];
-  for(let i=0;i<vertices.length;i+=3)normals.push(...v(.44*vertices[i]/(.87*.87),0,1).normalize().toArray());
+  for(let i=0;i<vertices.length;i+=3){
+    const [x,y]=[vertices[i],vertices[i+1]];
+    const dx=fascia(x+.001,y).sub(fascia(x-.001,y)),dy=fascia(x,y+.001).sub(fascia(x,y-.001));
+    normals.push(...dx.cross(dy).normalize().toArray());
+  }
   face.setAttribute('normal',new T.Float32BufferAttribute(normals,3));part(paint,face);
   part(recess,surface(10,48,(t,u)=>{
     const x=(u*2-1)*.856, top=bodyPoint(2.19,x/.87).y-.026;
     return fascia(x,.136+(top-.136)*t,-.052);
   }));
   tube(chrome,shoe.map(([x,y])=>fascia(x,y,.008)),.009,scene,true);
-  tube(graphite,[-.85,-.65,-.28,0,.28,.65,.85].map(x=>fascia(x,.105+.030*x*x,.012)),.024);
+  tube(composite,[-.85,-.65,-.28,0,.28,.65,.85].map(x=>fascia(x,.105+.030*x*x,.012)),.024);
   if(!far){
     for(const dir of [-1,1]) for(let i=-16;i<=16;i++){
       const pts=[];
@@ -246,19 +357,34 @@ async function build(far){
     wheel.position.set(side*.874,axleY,z);scene.add(wheel);
     const profile=[[.249,-.124],[.315,-.127],[.36,-.112],[.373,-.080],[.373,.078],[.362,.108],[.315,.128],[.252,.126],[.249,-.124]];
     part(rubber,new T.LatheGeometry(profile.map(([r,d])=>new T.Vector2(r,d)),detail(64,32)).rotateZ(-Math.PI/2),wheel);
-    const rim=(rad,tubeR,dx,m)=>part(m,new T.TorusGeometry(rad,tubeR,detail(8,5),detail(64,32)).rotateY(Math.PI/2).translate(dx,0,0),wheel);
+    const rim=(rad,tubeR,dx,m)=>part(m,new T.TorusGeometry(rad,tubeR,detail(6,4),detail(48,28)).rotateY(Math.PI/2).translate(dx,0,0),wheel);
     rim(.265,.017,side*.127,chrome);
     rim(.244,.012,side*.115,graphite);
     const disk=new T.CylinderGeometry(.222,.222,.025,detail(48,24)).rotateZ(Math.PI/2).translate(side*.075,0,0);
-    part(graphite,disk,wheel);
+    part(rotor,disk,wheel);
+    if(!far){
+      // The calipers stay on the uprights while the drilled rotors spin.
+      box(ceramic,side*.976,axleY+.022,z-.161,.034,.178,.046);
+      rim(.298,.003,side*.13,rubber);rim(.324,.002,side*.127,rubber);
+      rim(.355,.002,side*.117,rubber);
+      rim(.217,.003,side*.09,chrome);
+      for(let i=0;i<32;i++)for(const radius of [.163,.196]){
+        const a=i*Math.PI/16+radius*4;
+        part(seal,new T.CircleGeometry(.006,6).rotateY(side*Math.PI/2)
+          .translate(side*.089,radius*Math.sin(a),radius*Math.cos(a)),wheel);
+      }
+    }
     for(let i=0;i<10;i++){
       const a=i*Math.PI/5;
       for(const fork of [-1,1]){
         const pts=[[.067,a],[.155,a+.08],[.252,a+.09+fork*.10]].map(([r,angle])=>v(side*.132,r*Math.sin(angle),r*Math.cos(angle)));
-        tube(alloy,pts,detail(.010,.012),wheel);
+        tube(spoke,pts,.014,wheel);
+        tube(spokeEdge,pts.map(p=>p.clone().add(v(side*.010,0,0))),.008,wheel);
       }
     }
-    oval(chrome,side*.139,0,0,.024,.063,.063,wheel);
+    oval(alloy,side*.139,0,0,.024,.063,.063,wheel);
+    oval(black,side*.163,0,0,.006,.032,.032,wheel);
+    rim(.032,.002,side*.168,chrome);
     if(!far)for(let i=0;i<5;i++)oval(graphite,side*.158,.044*Math.sin(i*Math.PI*.4),.044*Math.cos(i*Math.PI*.4),.008,.009,.009,wheel);
   }
   for(const [owner,parts] of buckets) for(const [mat,geos] of parts){

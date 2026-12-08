@@ -55,6 +55,9 @@ function checkVehicleMeshes() {
     const gltf = JSON.parse(binary.toString('utf8', 20, end));
     for (const mesh of gltf.meshes) {
       for (const primitive of mesh.primitives) {
+        if (name.startsWith('coast-gt')) {
+          assert(primitive.attributes.TEXCOORD_0 !== undefined, name + ' 缺少材质 UV');
+        }
         const counts = Object.values(primitive.attributes).map(index => gltf.accessors[index].count);
         assert(counts.every(count => count === counts[0]), name + ' 顶点属性数不匹配');
       }
