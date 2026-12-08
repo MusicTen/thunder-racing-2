@@ -16,6 +16,14 @@ npm start
 
 手机和电脑连入同一局域网后，在手机上打开电脑的局域网 IP 和游戏端口。安装到主屏幕、离线缓存和部分设备的运动传感器需要 HTTPS 或 localhost。横屏视野更宽，竖屏提示可以跳过。
 
+## 无限海岸线
+
+![无限海岸线游戏实景](www/art/infinite-coast-preview.jpg)
+
+[进入海岸公路](https://musicten.github.io/thunder-racing-2/coast.html)。车辆自动巡航，方向键或 A / D 转向，空格刹车，Shift 加速。C 切换前侧跟拍和追车镜头，P 暂停。移动端有对应触控按钮。公路按行驶位置连续生成，前后各保留五段场景。
+
+「布加迪 · 海岸蓝」是依据参考照片独立建模的 Chiron 风格学习作品。车身、马蹄形格栅、四联灯、C 形饰条和四轮均为立体网格。近景和远景 GLB 可用 `node scripts/build-coast-gt.mjs` 重新生成。[下载近景车模](www/models/coast-gt.glb) · [下载远景车模](www/models/coast-gt-far.glb)
+
 ## 驾驶
 
 赛车自动给油。左右键或 A / D 转向，松开转向时有轻度循迹辅助。S、↓ 或空格刹车，左右 Shift 或 N 使用氮气，C 切换视角，R 回到赛道，Esc 或 P 打开比赛菜单。手机可同时按住方向和氮气。单人比赛中，持续低速贴墙或逆行时，手机会显示「回到赛道」，也可以从暂停菜单回正。选用重力转向后，按驾驶姿势握稳手机以确定中位。授权失败或收不到方向读数时，游戏会切换到按键转向。
@@ -37,7 +45,7 @@ npm start
 | 雷霆杯锦标赛 | 在自选比赛的赛制栏选择，三场累计积分 |
 | 联机对战 | 在同一服务上创建房间，用六位房间码邀请 2–6 位车手 |
 
-车库提供八辆车。完赛奖金可用于引擎、轮胎、尾翼和增压，每项最多三级。余额、车辆升级、生涯杯赛进度和圈速保存在当前浏览器。联机使用统一基础车况，房主负责模拟，各端共享赛道位置和名次。房主退出会关闭房间。
+车库提供九辆车。完赛奖金可用于引擎、轮胎、尾翼和增压，每项最多三级。余额、车辆升级、生涯杯赛进度和圈速保存在当前浏览器。联机使用统一基础车况，房主负责模拟，各端共享赛道位置和名次。房主退出会关闭房间。
 
 十条赛道为翡翠海岸、赤焰峡谷、极光雪山、霓虹港湾、丛林神庙、熔岩山口、冰川隧道、长城山脊、日落赛车场和热带群岛。赛道使用独立的路线控制点，场景共享海岸、峡谷和高山三组远景美术。
 
@@ -68,6 +76,8 @@ npm test
 在已启动的游戏服务上，可用 `THUNDER_URL=http://localhost:4180 node scripts/bench-grid.mjs` 复测固定桥区六车画面。脚本预热后采样 60 帧，同时输出实际渲染器、帧缓冲尺寸、帧时间、绘制次数与三角面数。
 
 ## 素材与参考
+
+- 海岸岩壁使用 Poly Haven 的 Rock Face 03 漫反射贴图，转为 WebP 后沿路段铺设。[原作与 CC0 许可](https://polyhaven.com/a/rock_face_03)
 
 - 烈风 R 与荒野 V8 分别基于 drcollect 的 **Endurance** 和 **Rally-Raid**。游戏版本合并材质、减面、重绑轮组与刹车灯，添加比赛号码与条纹涂装，并制作远景网格和选车预览。模型及派生预览沿用 CC BY 4.0。[Collect Cars 原作](https://github.com/drcollect/collect-cars) · [许可](https://creativecommons.org/licenses/by/4.0/)
 - 极光 X、熔岩 GT 使用 **Car Concept**。原始概念车由 Unity Fan 发布为 CC0。Eric Chadwick（Darmstadt Graphics Group GmbH）于 2024 年制作了 Khronos 的 CC BY 4.0 版本。本项目减面、合并网格、重新绑定材质与车轮，移除原标识贴图，增加了尾部套件。派生模型和对应车库预览沿用 CC BY 4.0。[上游模型](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) · [许可](https://creativecommons.org/licenses/by/4.0/)

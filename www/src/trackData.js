@@ -223,6 +223,11 @@ export const CARS = [
     desc: '雪线特别版，冷静而精准的赛道机器。',
     stats: { speed: 81, accel: 20, grip: 9.3, nitro: 1.0 },
   },
+  {
+    id: 'coast-gt', name: '布加迪 · 海岸蓝', en: 'COAST GT', color: '#11519b', accent: '#c7dae1', model: 'coastGT',
+    desc: '以 Chiron 为灵感的蓝黑双色海岸 GT，配有马蹄形格栅、四联灯组与十辐分叉轮圈。',
+    stats: { speed: 85, accel: 23, grip: 9.3, nitro: 1.04 },
+  },
 ];
 
 export const DIFFICULTIES = {

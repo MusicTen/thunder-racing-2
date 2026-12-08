@@ -9,6 +9,7 @@
     "dev": "node scripts/serve.mjs",
     "test": "node scripts/smoke-test.mjs",
     "test:interaction": "node scripts/interaction-test.mjs",
+    "test:coast": "node scripts/coast-test.mjs",
     "test:modes": "node scripts/race-modes-test.mjs",
     "icons": "node scripts/make-icons.mjs",
     "apk": "bash scripts/build-apk.sh"

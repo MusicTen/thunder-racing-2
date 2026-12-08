@@ -1,10 +1,12 @@
 /* 雷霆赛车 2 同人复刻 — 离线缓存 Service Worker */
-const VERSION = 'thunder-rush-v17';
+const VERSION = 'thunder-rush-v18';
 const CORE = [
   './',
   './index.html',
-  './styles.css?v=9',
-  ...['gt','rs','x','v8','s','r','lava','ice'].map(id => './art/' + id + '.webp'),
+  './styles.css?v=10',
+  './coast.html', './coast.css', './src/coast-drive.js', './src/coast-road.js',
+  './models/coast-gt.glb', './models/coast-gt-far.glb', './art/coast-limestone.webp',
+  ...['gt','rs','x','v8','s','r','lava','ice','coast-gt'].map(id => './art/' + id + '.webp'),
   './art/grid-cover.jpg',
   './art/coast.jpg',
   './art/coast-open.png',
@@ -75,13 +77,15 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
+      const key = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
+      const cache = await caches.open(VERSION);
       try {
         const fresh = await fetch(req);
-        const cache = await caches.open(VERSION);
-        cache.put('./index.html', fresh.clone());
+        if (fresh.ok) await cache.put(key, fresh.clone());
+        else if (fresh.status >= 500) return (await cache.match(key)) || fresh;
         return fresh;
       } catch {
-        return (await caches.match('./index.html')) || Response.error();
+        return (await cache.match(key)) || Response.error();
       }
     })());
     return;

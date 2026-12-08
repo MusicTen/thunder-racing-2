@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#163748">
+  <title>无限海岸线 · 雷霆赛车</title>
+  <link rel="icon" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./coast.css">
+</head>
+<body class="racing">
+  <canvas id="coast" aria-label="蓝黑双色跑车驶过临海山路"></canvas>
+  <header>
+    <a href="./" aria-label="返回赛事大厅">‹ 大厅</a>
+    <div><button id="camera" title="C 切换镜头">镜头 · 跟拍</button><button id="pause" title="P 暂停" aria-pressed="false">暂停</button></div>
+  </header>
+  <aside id="telemetry" aria-label="行驶信息">
+    <h1>无限海岸线</h1>
+    <div class="reading"><strong id="speed">0</strong><small>km/h</small><span id="distance">0.00 km</span></div>
+    <div class="meter"><i id="meter"></i></div>
+  </aside>
+  <div class="pedals" aria-label="触屏驾驶">
+    <div><button data-action="left" aria-label="向左转向">◀</button><button data-action="right" aria-label="向右转向">▶</button></div>
+    <div><button data-action="brake">刹车</button><button data-action="nitro">加速</button></div>
+  </div>
+  <p class="keys">← → 转向　空格 刹车　Shift 加速　C 镜头</p>
+  <div class="status" role="status"><span id="status">正在驶入海岸公路…</span><button id="retry" hidden>重新加载</button></div>
+  <script type="module" src="./src/coast-drive.js"></script>
+</body>
+</html>

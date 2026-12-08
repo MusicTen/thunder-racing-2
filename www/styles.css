@@ -889,3 +889,6 @@ input[type="range"]::-webkit-slider-thumb {
   color: #ffe4c6;
   font-weight: 700;
 }
+
+.coast-entry { text-decoration:none; color:#d4efff; border-color:#96cada8a; }
+@media (max-width:540px) { .launch-actions {gap:5px;flex-wrap:wrap;} .launch-actions .configure,.launch-actions .launch {padding-inline:10px;} }

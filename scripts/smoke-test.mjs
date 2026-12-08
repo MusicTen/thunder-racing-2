@@ -48,7 +48,7 @@ function assert(cond, message) {
 
 function checkVehicleMeshes() {
   for (const name of ['thunder-gt', 'spectral-rs', 'italia-v8', 'italia-grid', 'italia-grid-far', 'spectral-rs-far', 'thunder-gt-far',
-    'endurance', 'endurance-far', 'rally', 'rally-far']) {
+    'endurance', 'endurance-far', 'rally', 'rally-far', 'coast-gt', 'coast-gt-far']) {
     const binary = readFileSync(new URL('../www/models/' + name + '.glb', import.meta.url));
     assert(binary.readUInt32LE(8) === binary.length, name + ' GLB 文件不完整');
     const end = 20 + binary.readUInt32LE(12);

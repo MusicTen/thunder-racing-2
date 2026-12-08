@@ -5,6 +5,7 @@ import { canvasTexture, makeBlobShadowTexture, makeGlowTexture } from './util.js
 // Race-ready derivatives and their attribution are documented in the README.
 // Models are loaded lazily; the procedural car model stays as the offline/early fallback.
 const MODEL_FILES = {
+  coastGT: './models/coast-gt.glb',
   endurance: './models/endurance.glb',
   rally: './models/rally.glb',
   concept: './models/thunder-gt.glb',
@@ -14,6 +15,7 @@ const MODEL_FILES = {
 };
 
 const DISTANT_FILES = {
+  coastGT: './models/coast-gt-far.glb',
   endurance: './models/endurance-far.glb',
   rally: './models/rally-far.glb',
   concept: './models/thunder-gt-far.glb',
@@ -44,11 +46,13 @@ function prepareTemplate(gltf) {
   scene.traverse(node => { if (node.geometry) node.geometry.userData.template = true; });
   const wheels = [];
   scene.traverse((o) => {
-    if (!o.isMesh || !WHEEL_NODE.test(o.name)) return;
-    o.geometry.computeBoundingBox();
-    const c = o.geometry.boundingBox.getCenter(new THREE.Vector3());
-    o.geometry.translate(-c.x, -c.y, -c.z);
-    o.position.add(c);
+    if (!WHEEL_NODE.test(o.name)) return;
+    if (o.isMesh) {
+      o.geometry.computeBoundingBox();
+      const c = o.geometry.boundingBox.getCenter(new THREE.Vector3());
+      o.geometry.translate(-c.x, -c.y, -c.z);
+      o.position.add(c);
+    }
     o.rotation.order = 'YXZ';
     wheels.push(o);
   });
@@ -74,6 +78,10 @@ async function loadOne(key, url, loader) {
     console.warn('[雷霆赛车] 车辆模型加载失败，将使用程序化模型：', key, err?.message || err);
     return null;
   }
+}
+
+export function loadCoastGT() {
+  return loadOne('coastGT', MODEL_FILES.coastGT, new GLTFLoader());
 }
 
 export function preloadCarModels(onReady) {
@@ -163,7 +171,7 @@ export function buildExternalCar(def, number, isPlayer = false) {
   const wheels = [];
   const frontPivots = [];
   root.traverse((o) => {
-    if (!o.isMesh || !WHEEL_NODE.test(o.name)) return;
+    if (!WHEEL_NODE.test(o.name)) return;
     o.rotation.order = 'YXZ';
     const front = /front/i.test(o.name);
     wheels.push({ node: o, front, radius: tpl.wheelRadius });
